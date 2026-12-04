@@ -137,7 +137,7 @@ including two fixed variants---three times each. Every official check
 matched its expected symptom (indicator mean $1.00 \pm 0.00$).
 The selected mechanisms were reproduced, but the paper's aggregate
 proportions remain inconclusive because we did not re-evaluate the original
-benchmark. An extension that changes one factor at a time shows that the
+benchmark. A controlled language-version comparison in the extension shows that the
 Figure~8 loop-variable race disappears under the Go 1.22 language rule on
 an otherwise identical Go 1.23.12 toolchain, while the three control bugs
 still appear. Overall, the work is partially reproduced.
@@ -161,10 +161,10 @@ team repository.
   \item CHENG Yuxuan (1240029326): Channel reproductions of Kubernetes
         \#5316 and Docker \#24007, the corresponding run instructions,
         and the Channel results and Claim~C1 mechanism discussion.
-  \item ZHU Nuoyan (1240027310): Shared-memory reproductions of Docker
-        \#25384 and Docker \#27037, the report figures, the race-detection
-        analysis, and the C1--C3 claim verdicts with the shared-memory
-        discrepancy discussion.
+  \item ZHU Nuoyan (1240027310): Reproduced the shared-memory bugs in Docker
+        \#25384 and \#27037, prepared the reproduction and race-detection
+        figures, and completed the C2--C3 verdicts and shared-memory
+        discrepancy analysis.
   \item WANG Jiuzhou (1240028606): The \LaTeX{} report structure, the
         Week~2 test record from the official logs, the modern-Go A/B/C
         extension (180 runs) and its report section, deviation
@@ -177,7 +177,10 @@ The group used an AI assistant (Grok Bot) to help implement the extension
 runner and summarizer, draft and revise English report text (especially the
 extension, deviation attribution, abstract, conclusion, and these
 statements), organize experiment records, and troubleshoot the Git and
-Overleaf workflow. Every quantitative result in the report was taken from
+Overleaf workflow. ChatGPT assisted with checking the shared-memory
+evidence against the archived logs and drafting the corresponding analysis
+and figures. It also helped revise the report layout and check consistency
+between text, tables, and figures. Every quantitative result in the report was taken from
 archived official logs and checked against those files. AI-generated
 wording was reviewed by the corresponding authors before inclusion. No AI
 tool was used to invent experimental numbers.
