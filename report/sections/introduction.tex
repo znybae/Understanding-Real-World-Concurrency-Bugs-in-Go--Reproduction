@@ -30,4 +30,5 @@ shared-memory cases. We do not rerun the paper's full bug collection or its
 100-run detection protocol. The official reproduction uses three independent
 runs of each of the six cases under Go 1.10.8 (18 checks). The extension repeats
 all six cases ten times in each of three controlled configurations (180 runs)
-on the same host and container OS, changing one factor at a time.
+on the same host and container OS. The B/C comparison changes only the
+module language version; A/B also changes from GOPATH mode to module mode.

@@ -74,9 +74,16 @@ During each of the three automated rounds, \path{scripts/run_all.sh} runs the tw
 Each test output is automatically classified by the corresponding checker script:
 \begin{itemize}
   \item \path{bugs/channel/check_result.sh}: Verifies \texttt{EXPECTED\_PANIC} for Docker~\#24007 (non-zero exit with \texttt{panic: close of closed channel}) and \texttt{EXPECTED\_BLOCKING} for Kubernetes~\#5316 (non-zero exit with \texttt{test timed out after 5s} and a blocked \texttt{[chan send]} goroutine stack).
-  \item \path{bugs/shared_memory/check_result.sh}: Verifies \texttt{EXPECTED\_BLOCKING} for Docker~\#25384 (timeout with \path{sync.(*WaitGroup).Wait} in the stack trace), \texttt{EXPECTED\_RACE} for Docker~\#27037 (\texttt{WARNING: DATA RACE} the race runtime uses exit code 66, while \texttt{go test} exits 1), and \texttt{FIXED\_PASS} for both patched variants (\texttt{PASS} with zero race warnings).
+  \item \path{bugs/shared_memory/check_result.sh}: Verifies \texttt{EXPECTED\_BLOCKING} for Docker~\#25384 (timeout with \path{sync.(*WaitGroup).Wait} in the stack trace), \texttt{EXPECTED\_RACE} for Docker~\#27037 (command exit code 1 together with \texttt{WARNING: DATA RACE} and the expected access trace), and \texttt{FIXED\_PASS} for both patched variants (\texttt{PASS} with zero race warnings).
 \end{itemize}
-Aggregated outcomes across all 18 runs ($6 \text{ targets} \times 3 \text{ rounds}$) are recorded in \Cref{tab:test-record}.
+For Docker~\#27037, \texttt{GORACE=exitcode=66} configures the race runtime's
+exit behavior. The enclosing \texttt{go test} command returned 1 in all
+three official buggy runs; the checker tests that command status, together
+with the warning and access trace, rather than requiring a command exit
+code of 66.
+Aggregated outcomes across all 18 runs ($6 \text{ targets} \times 3 \text{ rounds}$)
+are recorded in \Cref{tab:week2-outcomes}; the individual run records are
+listed in \Cref{tab:test-record}.
 
 \Needspace{28\baselineskip}
 \subsection{Configuration Deviations}
@@ -95,7 +102,7 @@ Aggregated outcomes across all 18 runs ($6 \text{ targets} \times 3 \text{ round
     \midrule
     Code base scope & Full historical open-source repositories (Docker, Kubernetes, etc.) & Minimal standalone Go test kernels (\texttt{TestXxx}) & Historical monoliths suffer from broken external dependencies; minimal kernels isolate and preserve the exact bug-triggering interleaving. \\
     Go toolchain version & Historical Go versions ($\le$ Go 1.11) across sampled commits & Standardized \texttt{go1.10.8} (\texttt{linux/amd64}) in Docker & Ensures uniform \texttt{GOPATH} compilation and preserves pre-Go-1.22 loop-variable semantics required by Docker~\#27037. \\
-    Docker~\#27037 loop range & Loop iterations spanning values 17 to 21 & Compact loop range 17 to 20 (4 goroutines) & Produces cleaner race traces while keeping the shared loop-variable capture mechanism identical. \\
+    Docker~\#27037 loop range & Loop iterations spanning values 17 to 21 & Compact loop range 17 to 20 (4 goroutines) & Reduces the example to four goroutines while preserving the shared loop-variable mechanism. \\
     Docker~\#24007 interleaving & Relies on non-deterministic OS thread scheduling & Synchronization channels force both goroutines into \texttt{default} before closing & Makes the rare concurrent double-close interleaving deterministic across repeated runs while preserving the authentic panic symptom. \\
     Kubernetes~\#5316 observation & Leaked goroutine remains blocked indefinitely inside a long-lived daemon & Test waits on a \texttt{done} channel until the 5\,s \texttt{-timeout} expires & Exposes the blocked \texttt{[chan send]} stack trace cleanly without an artificial cleanup receive that would mask the leak. \\
     Host hardware \& emulation & Native x86\_64 Linux servers & WSL2 x86\_64 (16 vCPUs) and Apple M2 (\texttt{amd64} emulation, 8 vCPUs) & Reflects hardware available to team members; containerized \texttt{linux/amd64} abstracts OS differences while logging host core counts. \\

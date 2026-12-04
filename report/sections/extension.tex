@@ -22,7 +22,9 @@ machine, with unchanged bug source files copied into \texttt{extension/workspace
 (B) the official Go 1.23.12 linux/amd64 toolchain with \texttt{go 1.21} in
 \texttt{go.mod} (old loop rule);
 (C) the same Go 1.23.12 binary with \texttt{go 1.22} in \texttt{go.mod} (new loop rule).
-A vs.\ B isolates the toolchain and runtime; B vs.\ C isolates the language rule.
+A vs.\ B compares the legacy GOPATH setup with the modern module setup
+while retaining the old loop-variable semantics. B vs.\ C isolates the
+module language-version change under the same Go 1.23.12 toolchain.
 The modern toolchain is the official tarball
 \path{go1.23.12.linux-amd64.tar.gz}
 (SHA256 \path{d3847fef834e9db11bf64e3fb34db9c04db14e068eeb064f49af747010454f90}),
